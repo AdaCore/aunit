@@ -48,6 +48,10 @@ package body AUnit.Test_Results is
    function Alloc_Location is new
      AUnit.Memory.Utils.Gen_Alloc (Tested_Location, Tested_Location_Access);
 
+   function Copy_Location
+     (Location : Tested_Location) return Tested_Location_Access;
+   --  Preserve the missing-location sentinel when copying to the heap.
+
    Package_List : Message_List_Access;
 
    function Matches_Package
@@ -149,7 +153,7 @@ package body AUnit.Test_Results is
          C := Next (C);
       end loop;
       if not Present then
-         Package_List.all.Append (Package_Name);
+         Append (Package_List.all, Package_Name);
       end if;
    end Iterate_Package_Name;
 
@@ -169,7 +173,7 @@ package body AUnit.Test_Results is
 
       while Has_Element (C) loop
          if Test (C, N) then
-            E.Append (Element (C));
+            Append (E, Element (C));
          end if;
          Next (C);
       end loop;
@@ -222,6 +226,22 @@ package body AUnit.Test_Results is
         not Is_Error (Position, Name) and then not Is_Failure (Position, Name);
    end Is_Success;
 
+   -------------------
+   -- Copy_Location --
+   -------------------
+
+   function Copy_Location
+     (Location : Tested_Location) return Tested_Location_Access
+   is
+      Result : Tested_Location_Access := null;
+   begin
+      if Location /= No_Location then
+         Result := Alloc_Location;
+         Result.all := Location;
+      end if;
+      return Result;
+   end Copy_Location;
+
    ---------------
    -- Add_Error --
    ---------------
@@ -249,14 +269,10 @@ package body AUnit.Test_Results is
          Test_File       => Test_File,
          Standard_Output => Standard_Output,
          Standard_Error  => Standard_Error,
-         Location        =>
-           (if Location = No_Location then null else Alloc_Location),
+         Location        => Copy_Location (Location),
          Suffix          => Suffix);
       use Result_Lists;
    begin
-      if Location /= No_Location then
-         Val.Location.all := Location;
-      end if;
       Val.Error.all := Error;
       Append (R.Result_List, Val);
    end Add_Error;
@@ -289,14 +305,10 @@ package body AUnit.Test_Results is
          Test_File       => Test_File,
          Standard_Output => Standard_Output,
          Standard_Error  => Standard_Error,
-         Location        =>
-           (if Location = No_Location then null else Alloc_Location),
+         Location        => Copy_Location (Location),
          Suffix          => Suffix);
       use Result_Lists;
    begin
-      if Location /= No_Location then
-         Val.Location.all := Location;
-      end if;
       Val.Failure.all := Failure;
       Append (R.Result_List, Val);
    end Add_Failure;
@@ -328,15 +340,11 @@ package body AUnit.Test_Results is
          Test_File       => Test_File,
          Standard_Output => Standard_Output,
          Standard_Error  => Standard_Error,
-         Location        =>
-           (if Location = No_Location then null else Alloc_Location),
+         Location        => Copy_Location (Location),
          Suffix          => Suffix);
       use Result_Lists;
 
    begin
-      if Location /= No_Location then
-         Val.Location.all := Location;
-      end if;
       Append (R.Result_List, Val);
 
    end Add_Success;
