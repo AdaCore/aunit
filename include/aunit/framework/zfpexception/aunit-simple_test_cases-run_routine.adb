@@ -33,11 +33,10 @@ with AUnit.Last_Chance_Handler; use AUnit.Last_Chance_Handler;
 with AUnit.Time_Measure;
 with AUnit.IO;
 
-separate
-  (AUnit.Simple_Test_Cases)
+separate (AUnit.Simple_Test_Cases)
 
-   --  Version for run-time libraries that support exception handling via gcc
-   --  builtin setjmp/longjmp mechanism.
+--  Version for run-time libraries that support exception handling via gcc
+--  builtin setjmp/longjmp mechanism.
 
 procedure Run_Routine
   (Test    : access Test_Case'Class;
@@ -121,7 +120,7 @@ begin
             Src : constant Message_String :=
               AUnit.Last_Chance_Handler.Get_Exception_Message;
          begin
-            if not String_Compare (Src.all, "aunit-assertions.adb:61") then
+            if not String_Compare (Src.all, "aunit-assertions.adb:63") then
                Unexpected_Exception := True;
                Add_Error
                  (R               => R,
